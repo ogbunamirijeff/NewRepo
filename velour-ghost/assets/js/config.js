@@ -1,42 +1,37 @@
 /* =========================================================================
    VELOUR GHOST — SITE CONFIGURATION
-   Everything that needs a real account or service lives here.
-   Nothing in this file is faked: if a value is null, the site says so
-   honestly to the visitor instead of pretending the action succeeded.
+   Everything that needs a real account or service lives here. If a value
+   is null, the site says so plainly instead of pretending it worked.
    ========================================================================= */
 window.VG_CONFIG = {
-  locale: 'en-GB',
+  locale: 'en-US',
 
-  /* CHECKOUT — NOT CONNECTED.
-     Set `endpoint` to a server route you control (e.g. a Netlify/Vercel
-     function) that receives the bag and returns { "url": "<hosted checkout>" }
-     — for example a Stripe Checkout Session or a Shopify cart permalink.
-     Payload POSTed as JSON:
-       { currency, items: [{ sku, slug, name, color, size, qty, unitPrice }] }
-     Until set, the bag works fully but checkout shows a clear
-     "integration pending" message and takes no payment. */
-  checkout: {
-    endpoint: null,
-    provider: null // 'stripe' | 'shopify' | 'custom' — informational only
+  /* STORE — closed until launch (Saturday 6 March 2027).
+     While `open` is false, product pages show "Notify me" and the bag is
+     hidden. The brand bible plans the store on Shopify: at launch, either
+     move this design into a Shopify theme, or set `open: true`, give every
+     product a price in catalog.js, and point `checkoutEndpoint` at a server
+     function that turns the bag into a Shopify or Stripe checkout and
+     replies { "url": "<hosted checkout>" }. */
+  store: {
+    open: false,
+    checkoutEndpoint: null
   },
 
-  /* NEWSLETTER — NOT CONNECTED.
-     Set `endpoint` to a URL accepting POST { email } (JSON), e.g. a
-     Klaviyo / Mailchimp / Buttondown proxy function. Until set, the
-     form validates input and tells the visitor nothing was stored. */
-  newsletter: {
+  /* WAITLIST — NOT CONNECTED.
+     Set `endpoint` to a URL that accepts a JSON POST:
+       { email, phone, smsConsent, pieces: ['VG-001-A', …] }
+     e.g. a small function in front of Shopify customers, Klaviyo or
+     Postscript. Until then the form checks the input and tells the
+     visitor that nothing was stored. */
+  waitlist: {
     endpoint: null
   },
 
-  /* SOCIAL + CONTACT — replace placeholders before launch. */
-  social: {
-    instagram: 'https://instagram.com/',  // TODO: add handle
-    tiktok: 'https://www.tiktok.com/'     // TODO: add handle
-  },
-  contactEmail: null, // e.g. 'studio@yourdomain.com' — shown on the contact page when set
+  instagram: { handle: '@vlrghost.co', url: 'https://www.instagram.com/vlrghost.co/' },
+  contactEmail: null, // e.g. 'studio@yourdomain.com'
 
   shipping: {
-    freeOver: 300,   // in catalog currency
-    regions: ['Nigeria', 'United Kingdom', 'European Union', 'United States', 'Rest of world']
+    regions: ['United States'] // US first; more regions after US fulfilment works
   }
 };

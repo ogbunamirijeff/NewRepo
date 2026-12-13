@@ -7,12 +7,12 @@
 (function () {
   'use strict';
 
-  const BONE = '#E8E0D2', BLACK = '#050505', WASH = '#111111', RED = '#8B1018', GREEN = '#7ED9A0';
+  const BONE = '#E6DCC6', BLACK = '#101010', WASH = '#151414', RED = '#7F0E12', GREEN = '#3CFF7C';
 
   const PALETTES = {
     dark:  { bg: BLACK, fill: BLACK, ink: BONE, red: RED, green: GREEN, glow: true },
     wash:  { bg: WASH, fill: WASH, ink: BONE, red: RED, green: GREEN, glow: true },
-    paper: { bg: BONE, fill: BONE, ink: '#17110f', red: RED, green: '#2d6e4a', glow: false }
+    paper: { bg: BONE, fill: BONE, ink: '#17110f', red: RED, green: '#1f7a43', glow: false }
   };
 
   let UID = 0;
@@ -30,7 +30,7 @@
   const C = (cx, cy, r, a = '') => `<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" ${a}/>`;
   const E = (cx, cy, rx, ry, a = '') => `<ellipse cx="${n(cx)}" cy="${n(cy)}" rx="${n(rx)}" ry="${n(ry)}" ${a}/>`;
   const T = (x, y, s, a = '') => `<text x="${n(x)}" y="${n(y)}" ${a}>${esc(s)}</text>`;
-  const MONO = `font-family="'JetBrains Mono',ui-monospace,monospace"`;
+  const MONO = `font-family="'Instrument Sans',Arial,sans-serif"`;
   const GROT = `font-family="Archivo,'Arial Narrow',sans-serif"`;
 
   function poly(pts, close = true) { return 'M' + pts.map(q => n(q[0]) + ' ' + n(q[1])).join('L') + (close ? 'Z' : ''); }
@@ -92,77 +92,6 @@
      CHAPTER I — THE CREATURES
      ======================================================================= */
   const ART = {};
-
-  ART.masquerade = ({ p, pal, r, o }) => {
-    const I = pal.ink, F = pal.fill; let s = '';
-    if (pal.bg) s += E(400, 360, 360, 470, `fill="url(#${p}spot)"`);
-    // drifting motes
-    for (let i = 0; i < 70; i++) s += C(r() * 800, r() * 1000, r() * 1.3 + .3, `fill="${I}" opacity="${n(r() * .5)}"`);
-    // crown of quills
-    const Q = o.dense ? 64 : 46;
-    for (let i = 0; i < Q; i++) {
-      const t = i / (Q - 1) - .5, a = -Math.PI / 2 + t * 2.5;
-      const len = 120 + r() * 190 * (1 - Math.abs(t) * 1.1);
-      const x1 = 400 + Math.cos(a) * 60, y1 = 270 + Math.sin(a) * 115;
-      const x2 = 400 + Math.cos(a) * (60 + len), y2 = 270 + Math.sin(a) * (115 + len * .95);
-      s += L(x1, y1, x2, y2, `stroke="${I}" stroke-width="${n(.5 + r() * 1.1)}" opacity="${n(.3 + r() * .65)}"`);
-      if (r() < .75) s += C(x2, y2, 1.4 + r() * 2.6, `fill="${r() < .14 ? pal.red : I}"`);
-      if (r() < .35) { const k = .55 + r() * .3; s += C(x1 + (x2 - x1) * k, y1 + (y2 - y1) * k, 1.6, `fill="none" stroke="${I}" stroke-width=".6"`); }
-    }
-    // body of strands
-    const N = o.dense ? 300 : 190;
-    const halfW = y => 230 + (y - 540) / 460 * 150;
-    for (let i = 0; i < N; i++) {
-      const t = i / (N - 1); const x0 = 170 + 460 * t + (r() - .5) * 4;
-      const y0 = 545 + Math.pow((x0 - 400) / 230, 2) * 46 + r() * 6;
-      const x1 = 400 + (x0 - 400) * 1.62 + (r() - .5) * 26, y1 = 1010 + r() * 30;
-      const mx = (x0 + x1) / 2 + (r() - .5) * 34, my = (y0 + y1) / 2;
-      const col = r() < .05 ? pal.red : I;
-      s += P(`M${n(x0)} ${n(y0)}Q${n(mx)} ${n(my)} ${n(x1)} ${n(y1)}`, `fill="none" stroke="${col}" stroke-width="${n(.45 + r() * 1.2)}" opacity="${n(.22 + r() * .72)}"`);
-    }
-    // woven tiers
-    [640, 735, 830, 925].forEach((y, k) => {
-      const w = halfW(y), pts = [];
-      for (let x = 400 - w; x <= 400 + w; x += 9) pts.push([x, y + Math.sin(x * .09) * 3 + (r() - .5) * 3]);
-      s += P(poly(pts, false), `fill="none" stroke="${k === 1 ? pal.red : I}" stroke-width="${k === 1 ? 2.4 : 1.3}" opacity=".9"`);
-      for (let x = 400 - w + 6; x < 400 + w; x += 18) s += C(x, y + 8, 2.2, `fill="${k === 1 ? pal.red : I}" opacity=".85"`);
-    });
-    // elongated hands emerging from the fringe
-    [-1, 1].forEach(side => {
-      const bx = 400 + side * 228, by = 700;
-      for (let f = 0; f < 4; f++) {
-        let x = bx, y = by + f * 9, a = Math.PI / 2 + side * (-.55 + f * .2);
-        const pts = [[x, y]];
-        for (let j = 0; j < 4; j++) { const len = 34 - j * 4 + (f === 1 ? 6 : 0); a += side * -.12; x += Math.cos(a) * len * 1.0 * side * -1 * -1; y += Math.sin(a) * len; pts.push([x, y]); }
-        s += P(poly(pts, false), `fill="none" stroke="${I}" stroke-width="1.6" stroke-linecap="round" opacity=".9"`);
-        pts.slice(1, -1).forEach(q => s += C(q[0], q[1], 1.8, `fill="${F}" stroke="${I}" stroke-width=".8"`));
-      }
-    });
-    // neck rings
-    for (let i = 0; i < 6; i++) s += E(400, 486 + i * 10, 64 - i * 1.5, 10, `fill="${F}" stroke="${I}" stroke-width="1.1"`);
-    // the mask
-    const mask = mirror([[400, 126], [446, 138], [480, 178], [494, 240], [492, 302], [478, 362], [454, 418], [426, 458], [400, 482]]);
-    s += P(smooth(mask, true), `fill="${F}" stroke="${I}" stroke-width="2"`);
-    s += contours(mask, 400, 300, o.dense ? 20 : 15, .2, `fill="none" stroke="${I}" stroke-width=".7" opacity=".55"`, .12);
-    // eye band (shadow)
-    s += P(`M312 262Q400 236 488 262L486 304Q400 284 314 304Z`, `fill="${F}" opacity=".92"`);
-    s += P(`M312 262Q400 236 488 262L486 304Q400 284 314 304Z`, `fill="url(#${p}h2)" opacity=".5"`);
-    // ridge
-    s += L(400, 150, 400, 410, `stroke="${I}" stroke-width="2.4"`);
-    // eyes
-    [352, 448].forEach((x, k) => {
-      const d = k ? 1 : -1;
-      s += P(`M${x - 36 * d} ${288}Q${x} ${262} ${x + 34 * d} ${276}Q${x} ${298} ${x - 36 * d} 288Z`, `fill="${BLACK}" stroke="${I}" stroke-width="1.4"`);
-      s += pupil(x, 282, 2.4, 9, pal);
-    });
-    // scarification
-    [-1, 1].forEach(sd => { for (let k = 0; k < 4; k++) s += P(`M${400 + sd * 50} ${330 + k * 11}q${sd * 18} -4 ${sd * 34} 2`, `fill="none" stroke="${I}" stroke-width="1.6"`); });
-    for (let k = -5; k <= 5; k++) s += C(400 + k * 13, 196 + Math.abs(k) * k * 0 + k * k * .9, 2.2, `fill="${k === 0 ? pal.red : I}"`);
-    // mouth
-    s += `<rect x="382" y="420" width="36" height="7" fill="${BLACK}" stroke="${I}" stroke-width="1"/>` + L(386, 423.5, 414, 423.5, `stroke="${pal.red}" stroke-width="1.6"`);
-    if (pal.bg) s += `<rect y="600" width="800" height="400" fill="url(#${p}fade)"/>`;
-    return s;
-  };
 
   ART.coil = ({ p, pal, r }) => {
     const I = pal.ink, F = pal.fill, cx = 400, cy = 520; let s = '';
@@ -372,38 +301,6 @@
     pts.forEach((q, i) => { if (i % 3 === 1 && i < seg - 2) s += C(q[0], q[1], Math.max(.8, w * .22 * (1 - i / seg)), `fill="none" stroke="${I}" stroke-width=".6"`); });
     return s;
   }
-
-  ART.specimen = ({ p, pal, r, o }) => {
-    const I = pal.ink, F = pal.fill; let s = '';
-    if (pal.bg) s += `<rect width="800" height="1000" fill="url(#${p}spot)"/>`;
-    s += `<rect x="230" y="200" width="340" height="690" rx="34" fill="${pal.green}" opacity=".05"/>`;
-    s += `<rect x="236" y="262" width="328" height="622" rx="30" fill="${pal.green}" opacity="${pal.glow ? .06 : .08}"/>`;
-    s += P(`M240 262Q400 274 560 262`, `fill="none" stroke="${I}" stroke-width=".8" opacity=".6"`);
-    for (let i = 0; i < 26; i++) s += C(250 + r() * 300, 280 + r() * 590, r() * 2.4 + .4, `fill="none" stroke="${I}" stroke-width=".5" opacity="${n(.2 + r() * .4)}"`);
-    s += L(400, 205, 400, 470, `stroke="${I}" stroke-width=".8"`);
-    const cx = 400, cy = 520 + (o.variant || 0) * 10;
-    const tn = 8 + Math.floor(r() * 3);
-    for (let i = 0; i < tn; i++) { const a = Math.PI * .1 + (i / (tn - 1)) * Math.PI * .8 + (r() - .5) * .2; s += tentacle(r, cx + Math.cos(a) * 50, cy + Math.sin(a) * 50, a, 160 + r() * 140, 9 + r() * 5, I, F); }
-    const b = blob(cx, cy, 74, 22, r);
-    s += P(smooth(b, true), `fill="${F}" stroke="${I}" stroke-width="2"`) + contours(b, cx, cy - 10, 8, .3, `fill="none" stroke="${I}" stroke-width=".6" opacity=".5"`);
-    [[-28, -24], [0, -38], [28, -26], [-12, -8], [16, -6]].forEach(([dx, dy], k) => { s += C(cx + dx, cy + dy, k === 1 ? 9 : 6, `fill="${BLACK}" stroke="${I}" stroke-width="1"`) + pupil(cx + dx, cy + dy, 1.4, k === 1 ? 5 : 3.4, pal); });
-    // jar
-    s += `<rect x="230" y="200" width="340" height="690" rx="34" fill="none" stroke="${I}" stroke-width="2"/>`;
-    s += L(256, 240, 256, 860, `stroke="${I}" stroke-width="1.2" opacity=".35"`) + L(268, 260, 268, 520, `stroke="${I}" stroke-width=".7" opacity=".3"`) + L(546, 260, 546, 860, `stroke="${I}" stroke-width=".7" opacity=".25"`);
-    s += `<rect x="214" y="156" width="372" height="50" rx="4" fill="${F}" stroke="${I}" stroke-width="1.8"/>`;
-    for (let x = 222; x < 580; x += 6) s += L(x, 162, x, 200, `stroke="${I}" stroke-width=".6" opacity=".55"`);
-    // label
-    s += `<rect x="290" y="752" width="220" height="86" fill="${I}" opacity=".94"/>`;
-    s += T(400, 778, o.jar || 'SPECIMEN 001', `${MONO} font-size="15" font-weight="600" letter-spacing="2" text-anchor="middle" fill="${F}"`);
-    s += L(304, 788, 496, 788, `stroke="${F}" stroke-width=".8"`);
-    s += T(400, 808, o.sub || 'ORIGIN UNKNOWN — REC. 1987', `${MONO} font-size="9.5" letter-spacing="1" text-anchor="middle" fill="${F}"`);
-    s += T(400, 826, 'DO NOT OPEN', `${MONO} font-size="9.5" letter-spacing="3" text-anchor="middle" fill="${pal.red}"`);
-    // ruler
-    s += L(630, 200, 630, 890, `stroke="${I}" stroke-width=".8" opacity=".7"`);
-    for (let y = 200, k = 0; y <= 890; y += 13.8, k++) s += L(630, y, k % 5 ? 638 : 646, y, `stroke="${I}" stroke-width=".7" opacity=".7"`) + (k % 10 === 0 ? T(652, y + 3, String(k), `${MONO} font-size="9" fill="${I}" opacity=".7"`) : '');
-    s += L(140, 640, 300, 640, `stroke="${I}" stroke-width=".6" stroke-dasharray="3 3"`) + C(300, 640, 2.5, `fill="${pal.red}"`) + T(140, 632, 'fig. a — prehensile', `${MONO} font-size="10" fill="${I}" opacity=".8"`);
-    return s;
-  };
 
   ART.contact = ({ p, pal, r }) => {
     const I = pal.ink, F = pal.fill; let s = '';
@@ -698,6 +595,189 @@
   };
 
   /* =======================================================================
+     DROP 001 — THINGS THAT SHOULD NOT EXIST
+     Mockup artwork following the approved directions in the brand bible.
+     Final print art must be redrawn by a human artist.
+     ======================================================================= */
+  const TECH = `font-family="'Instrument Sans',Arial,sans-serif"`;
+  const SERIF = `font-family="'Bodoni Moda',Didot,'Times New Roman',serif"`;
+
+  // Placeholder marks standing in for Ghost Language glyphs (real set lives in the glyph system doc).
+  function glyphs(r, x, y, count, size, attr) {
+    let s = '';
+    for (let i = 0; i < count; i++) {
+      const gx = x + i * size * 1.35, h = size, k = Math.floor(r() * 5);
+      s += L(gx + h * .5, y - h, gx + h * .5, y, attr);
+      if (k === 0) s += P(`M${n(gx)} ${n(y - h * .7)}Q${n(gx + h * .5)} ${n(y - h * 1.1)} ${n(gx + h)} ${n(y - h * .7)}`, `fill="none" ${attr}`);
+      if (k === 1) s += C(gx + h * .5, y - h * .45, h * .22, `fill="none" ${attr}`);
+      if (k === 2) s += L(gx, y - h * .3, gx + h, y - h * .65, attr);
+      if (k === 3) s += P(`M${n(gx)} ${n(y)}L${n(gx + h * .5)} ${n(y - h * .5)}L${n(gx + h)} ${n(y)}`, `fill="none" ${attr}`);
+      if (k === 4) s += C(gx + h * .5, y - h * 1.15, h * .1, attr.replace('stroke=', 'fill='));
+    }
+    return s;
+  }
+
+  ART.masquerade = ({ p, pal, r, o }) => {
+    const I = pal.ink, F = pal.fill, R = pal.red; let s = '';
+    const ex = 408, ey = 292, er = 150;
+    // the eclipse: dark disc, stippled corona, one bright bead. Never a halo.
+    const dots = o.dense ? 1500 : 1000;
+    for (let i = 0; i < dots; i++) {
+      const a = r() * Math.PI * 2, t = Math.pow(r(), 2.4), rad = er + 3 + t * 78;
+      s += C(ex + Math.cos(a) * rad, ey + Math.sin(a) * rad, .5 + r() * .9 * (1 - t), `fill="${I}" opacity="${n((1 - t) * .8)}"`);
+    }
+    s += C(ex, ey, er + 2, `fill="none" stroke="${I}" stroke-width="2.2"`) + C(ex, ey, er, `fill="${F}"`);
+    const ba = -2.35, bx = ex + Math.cos(ba) * (er + 2), by = ey + Math.sin(ba) * (er + 2);
+    s += C(bx, by, 14, `fill="${I}" opacity=".16"`) + C(bx, by, 5.5, `fill="${I}"`);
+
+    // cloth panels (behind the raffia): red and ivory strips flaring to the hem
+    const cuts = [0]; while (cuts[cuts.length - 1] < 1) cuts.push(Math.min(1, cuts[cuts.length - 1] + .05 + r() * .1));
+    for (let k = 0; k < cuts.length - 1; k++) {
+      const t0 = cuts[k], t1 = cuts[k + 1], yb = 760 + r() * 250;
+      const xa = 310 + t0 * 180, xb = 310 + t1 * 180, f = (yb - 470) / 540, xc = 310 + t1 * 180 + ((130 + t1 * 540) - (310 + t1 * 180)) * f, xd = 310 + t0 * 180 + ((130 + t0 * 540) - (310 + t0 * 180)) * f;
+      const roll = r();
+      const fill = roll < .45 ? `fill="${R}" opacity=".9"` : roll < .65 ? `fill="url(#${p}h1)" opacity=".5"` : `fill="${F}"`;
+      s += P(poly([[xa, 470], [xb, 470], [xc, yb], [xd, yb]]), fill);
+    }
+
+    // raffia: three heavy tiers, longest at the back
+    const tier = (y0, w0, w1, count, len) => {
+      let g = '';
+      for (let i = 0; i < count; i++) {
+        const t = i / (count - 1), x0 = 400 + (t - .5) * 2 * w0 + (r() - .5) * 5;
+        const x1 = 400 + (t - .5) * 2 * w1 + (r() - .5) * 34, y1 = y0 + len + r() * 50;
+        const mx = (x0 + x1) / 2 + (r() - .5) * 60, my = (y0 + y1) / 2 + (r() - .5) * 60;
+        g += P(`M${n(x0)} ${n(y0 + r() * 6)}Q${n(mx)} ${n(my)} ${n(x1)} ${n(y1)}`, `fill="none" stroke="${I}" stroke-width="${n(.45 + r() * 1.25)}" opacity="${n(.25 + r() * .7)}"`);
+      }
+      const band = [];
+      for (let x = 400 - w0; x <= 400 + w0; x += 8) band.push([x, y0 + Math.sin(x * .1) * 2]);
+      g += P(poly(band, false), `fill="none" stroke="${I}" stroke-width="2"`);
+      for (let x = 400 - w0 + 10; x < 400 + w0; x += 22) g += E(x, y0 + 7, 3.6, 5, `fill="${F}" stroke="${I}" stroke-width=".9"`);
+      return g;
+    };
+    s += tier(760, 240, 380, o.dense ? 300 : 220, 280);
+    s += tier(590, 190, 350, o.dense ? 320 : 240, 420);
+    s += tier(455, 96, 290, o.dense ? 300 : 220, 430);
+
+    // cowrie strands framing the hood
+    const cowrie = (x, y, w, h, rot = 0) => {
+      let g = E(0, 0, w, h, `fill="${F}" stroke="${I}" stroke-width="1.3"`) + E(-w * .2, -h * .1, w * .5, h * .7, `fill="url(#${p}h2)" opacity=".45"`) + L(0, -h * .7, 0, h * .7, `stroke="${I}" stroke-width="1.5"`);
+      for (let k = -3; k <= 3; k++) g += L(-w * .28, k * h * .19, w * .28, k * h * .19, `stroke="${I}" stroke-width=".8"`);
+      return `<g transform="translate(${n(x)} ${n(y)}) rotate(${n(rot)})">${g}</g>`;
+    };
+    [-1, 1].forEach(sd => { for (let k = 0; k < 7; k++) { const t = k / 6; s += cowrie(400 + sd * (78 + t * 26), 258 + t * 170, 6.5, 9, sd * 8); } });
+
+    // the hood: fully concealed, the face lost in shadow
+    const hood = mirror([[400, 226], [452, 240], [488, 286], [500, 348], [494, 410], [466, 452], [400, 468]]);
+    s += P(smooth(hood, true), `fill="${F}" stroke="${I}" stroke-width="2"`);
+    s += contours(hood, 400, 350, 9, .62, `fill="none" stroke="${I}" stroke-width=".6" opacity=".45"`);
+    const face = mirror([[400, 268], [432, 280], [450, 320], [450, 374], [434, 414], [400, 430]]);
+    for (let k = 4; k >= 1; k--) s += P(smooth(scaleAbout(face, 400, 350, 1 + k * .07), true), `fill="#000" opacity="${n(.2 + (4 - k) * .12)}"`);
+    s += P(smooth(face, true), `fill="#000"`);
+    [-1, 1].forEach(sd => {
+      const x = 400 + sd * 24;
+      s += `<g ${pal.glow ? `filter="url(#${p}glow)"` : ''}>${P(`M${x - 15} 340Q${x} 331 ${x + 15} 340Q${x} 345 ${x - 15} 340Z`, `fill="${R}"`)}</g>`;
+    });
+
+    // cowrie column headpiece, rising through the eclipse
+    for (let k = 0; k < 9; k++) s += cowrie(400, 220 - k * 21, 11 - k * .45, 12.5 - k * .3);
+    s += L(400, 40, 400, 14, `stroke="${I}" stroke-width="1.4"`) + C(400, 12, 3, `fill="${I}"`);
+
+    if (pal.bg) s += `<rect y="620" width="800" height="400" fill="url(#${p}fade)"/>`;
+    return s;
+  };
+
+  function heartAt(cx, cy, sc, fill, I) {
+    const h = [[400, 330], [462, 298], [524, 326], [550, 402], [536, 502], [494, 584], [444, 652], [410, 694], [382, 640], [326, 580], [286, 498], [282, 416], [312, 348]]
+      .map(([x, y]) => [cx + (x - 415) * sc, cy + (y - 490) * sc]);
+    let s = P(smooth(h, true), `fill="${fill}" stroke="${I}" stroke-width="${n(1.4)}"`);
+    s += contours(h, cx, cy, 6, .25, `fill="none" stroke="#000" stroke-width=".7" opacity=".35"`);
+    [[-30, -150, -36, -230], [10, -165, 14, -250], [48, -150, 66, -226]].forEach(([a1, b1, a2, b2]) => s += P(`M${n(cx + a1 * sc)} ${n(cy + b1 * sc)}L${n(cx + a2 * sc)} ${n(cy + b2 * sc)}`, `fill="none" stroke="${I}" stroke-width="${n(18 * sc)}" stroke-linecap="round"`) + P(`M${n(cx + a1 * sc)} ${n(cy + b1 * sc)}L${n(cx + a2 * sc)} ${n(cy + b2 * sc)}`, `fill="none" stroke="${fill}" stroke-width="${n(13 * sc)}" stroke-linecap="round"`));
+    return s;
+  }
+
+  ART.venom = ({ p, pal, r }) => {
+    const I = pal.ink, F = pal.fill, R = pal.red; let s = '';
+    // the cobra-hood silhouette the rib cage is built to
+    const W = y => y < 360 ? 34 + 256 * Math.sin(Math.min(1, Math.max(0, (y - 150) / 210)) * Math.PI / 2) : 290 - 215 * Math.pow(Math.min(1, (y - 360) / 430), .9);
+    for (let i = 0; i < 900; i++) {
+      const y = 160 + r() * 620, w = W(y), t = Math.pow(r(), .5), x = 400 + (r() < .5 ? -1 : 1) * w * (1 - t * .16);
+      s += C(x, y, .5 + r() * .7, `fill="${I}" opacity="${n(.08 + (1 - t) * .3)}"`);
+    }
+    // hidden hood marking, faint
+    s += `<g opacity=".2" fill="none" stroke="${I}" stroke-width="1.2">${E(366, 292, 30, 22)}${E(434, 292, 30, 22)}${P('M336 300Q400 350 464 300')}${E(366, 292, 14, 10)}${E(434, 292, 14, 10)}</g>`;
+    // spine
+    for (let y = 150; y < 830; y += 19) s += `<rect x="${400 - 11}" y="${y}" width="22" height="14" rx="4" fill="${F}" stroke="${I}" stroke-width="1"/>` + L(386, y + 7, 414, y + 7, `stroke="${I}" stroke-width=".6" opacity=".6"`);
+    // clavicles
+    [-1, 1].forEach(sd => s += P(`M${400 + sd * 14} 190Q${400 + sd * 90} 168 ${400 + sd * 170} 186`, `fill="none" stroke="${I}" stroke-width="7" stroke-linecap="round"`) + P(`M${400 + sd * 14} 190Q${400 + sd * 90} 168 ${400 + sd * 170} 186`, `fill="none" stroke="${F}" stroke-width="4.6" stroke-linecap="round"`));
+    // ribs flaring to the hood line
+    for (let i = 0; i < 11; i++) {
+      const y0 = 214 + i * 36, yOut = y0 + 24, yEnd = y0 + 70 + i * 3;
+      [-1, 1].forEach(sd => {
+        const pts = [[400 + sd * 18, y0], [400 + sd * W(yOut) * .6, y0 - 8], [400 + sd * W(yOut) * .99, yOut], [400 + sd * W(yEnd) * .9, yEnd]];
+        const d = smooth(pts);
+        s += P(d, `fill="none" stroke="${I}" stroke-width="10" stroke-linecap="round"`) + P(d, `fill="none" stroke="${F}" stroke-width="7.2" stroke-linecap="round"`) + P(d, `fill="none" stroke="${I}" stroke-width=".5" opacity=".55" stroke-dasharray="2 3"`);
+      });
+    }
+    // scale-segmented sternum
+    for (let k = 0; k < 17; k++) {
+      const y = 204 + k * 16, w = 16 - Math.abs(k - 7) * .35;
+      s += P(`M${n(400 - w)} ${y}Q400 ${y + 9} ${n(400 + w)} ${y}L${n(400 + w - 2)} ${y + 15}Q400 ${y + 23} ${n(400 - w + 2)} ${y + 15}Z`, `fill="${F}" stroke="${I}" stroke-width="1.1"`) + P(`M${n(400 - w + 5)} ${y + 8}Q400 ${y + 14} ${n(400 + w - 5)} ${y + 8}`, `fill="none" stroke="${I}" stroke-width=".5" opacity=".6"`);
+    }
+    // the heart, placed over the wearer's own heart (viewed from the back: left)
+    s += heartAt(360, 360, .34, R, I);
+    // a second, smaller heart starting to form
+    s += `<g opacity=".55">${P(smooth([[446, 476], [458, 470], [468, 478], [466, 494], [452, 508], [446, 514], [440, 506], [428, 494], [428, 480], [436, 472]], true), `fill="none" stroke="${R}" stroke-width="1.2" stroke-dasharray="2.5 2.5"`)}</g>`;
+    // caption
+    s += `<text x="400" y="902" text-anchor="middle" ${SERIF} font-weight="700" font-size="38" letter-spacing="4" fill="${I}" transform="translate(0 -300) scale(1 1.33)">VESSEL OF VENOM</text>`;
+    s += glyphs(r, 330, 944, 9, 9, `stroke="${I}" stroke-width="1.1"`);
+    s += T(400, 975, 'VG-001-B', `${TECH} font-size="11" letter-spacing="4" text-anchor="middle" fill="${I}" opacity=".7"`);
+    return s;
+  };
+
+  ART.specimen = ({ p, pal, r, o }) => {
+    const I = pal.ink, F = pal.fill, R = pal.red; let s = '';
+    // plate frame
+    s += `<rect x="60" y="60" width="680" height="880" fill="none" stroke="${I}" stroke-width="1.3"/><rect x="72" y="72" width="656" height="856" fill="none" stroke="${I}" stroke-width=".5" opacity=".6"/>`;
+    [[60, 60], [740, 60], [60, 940], [740, 940]].forEach(([x, y]) => s += L(x - 12, y, x + 12, y, `stroke="${I}" stroke-width=".8"`) + L(x, y - 12, x, y + 12, `stroke="${I}" stroke-width=".8"`));
+    s += T(92, 108, o.jar ? o.jar : 'VG-001-C', `${TECH} font-size="13" letter-spacing="3" fill="${I}"`) + T(708, 108, 'PLATE 01', `${TECH} font-size="13" letter-spacing="3" text-anchor="end" fill="${I}"`);
+    s += L(92, 124, 708, 124, `stroke="${I}" stroke-width=".6" opacity=".6"`);
+    s += `<text x="400" y="132" text-anchor="middle" ${SERIF} font-weight="700" font-size="46" letter-spacing="3" fill="${I}" transform="scale(1 1.35)">SPECIMEN 001</text>`;
+
+    const cx = 400 + (o.variant || 0) * 4;
+    // eight root-like tendrils
+    for (let k = 0; k < 8; k++) {
+      let a = Math.PI / 2 + (k / 7 - .5) * 1.9, x = cx + Math.cos(a) * 40, y = 600 + Math.sin(a) * 10;
+      const pts = [[x, y]];
+      for (let j = 0; j < 22; j++) { a += (r() - .5) * .35 + (Math.PI / 2 - a) * .05; x += Math.cos(a) * 9; y += Math.sin(a) * 9; pts.push([x, y]); }
+      for (let q = 0; q < 4; q++) { const part = pts.slice(0, Math.round(pts.length * (1 - q * .23))); s += P(smooth(part), `fill="none" stroke="${I}" stroke-width="${n(7 - q * 1.6 + 1.2)}" stroke-linecap="round"`) + P(smooth(part), `fill="none" stroke="${F}" stroke-width="${n(7 - q * 1.6)}" stroke-linecap="round"`); }
+      const rl = []; const b = pts[10 + (k % 5)]; branch(r, b[0], b[1], a + (r() - .5) * 1.4, 22, 3, 1.1, `stroke="${I}" fill="none" opacity=".7"`, rl); s += rl.join('');
+    }
+    // crown of fine filaments (the deep-sea half)
+    for (let k = 0; k < 34; k++) { const a = -Math.PI / 2 + (k / 33 - .5) * 1.6, l = 40 + r() * 46, x1 = cx + Math.cos(a) * 18, y1 = 300 + Math.sin(a) * 6, x2 = cx + Math.cos(a) * l * 1.2, y2 = 300 + Math.sin(a) * l; s += P(`M${n(x1)} ${n(y1)}Q${n((x1 + x2) / 2 + (r() - .5) * 14)} ${n((y1 + y2) / 2)} ${n(x2)} ${n(y2)}`, `fill="none" stroke="${I}" stroke-width=".7" opacity=".75"`) + C(x2, y2, 1.6, `fill="${I}"`); }
+    // the seed pod body
+    const pod = mirror([[cx, 296], [cx + 40, 316], [cx + 70, 376], [cx + 80, 452], [cx + 70, 528], [cx + 44, 584], [cx, 612]], cx);
+    s += P(smooth(pod, true), `fill="${F}" stroke="${I}" stroke-width="1.8"`);
+    for (let m = -3; m <= 3; m++) { if (!m) continue; const pts = []; for (let y = 300; y <= 608; y += 12) { const t = (y - 296) / 316, w = Math.sin(t * Math.PI) * 78; pts.push([cx + w * m / 3.6, y]); } s += P(smooth(pts), `fill="none" stroke="${I}" stroke-width=".7" opacity=".55"`); }
+    for (let i = 0; i < 520; i++) { const t = r(), y = 300 + t * 308, w = Math.sin(t * Math.PI) * 76, u = Math.pow(r(), .6); s += C(cx - w * u, y, .55, `fill="${I}" opacity="${n(.15 + u * .55)}"`); }
+    // one vertical phosphor-green slit eye
+    s += P(`M${cx} 410Q${cx + 26} 455 ${cx} 500Q${cx - 26} 455 ${cx} 410Z`, `fill="#000" stroke="${I}" stroke-width="1.3"`) + pupil(cx, 455, 3.4, 33, pal);
+    // leader lines
+    const lead = (x1, y1, x2, y2, txt, end) => L(x1, y1, x2, y2, `stroke="${I}" stroke-width=".6"`) + C(x1, y1, 2.2, `fill="${I}"`) + T(x2 + (end ? -6 : 6), y2 + 4, txt, `${TECH} font-size="10.5" letter-spacing="1.6" fill="${I}" ${end ? 'text-anchor="end"' : ''}`);
+    s += lead(cx + 70, 400, 600, 370, 'SEED CASING') + lead(cx + 14, 455, 600, 455, 'SLIT EYE') + lead(cx + 30, 290, 600, 250, 'FILAMENTS (34)') + lead(cx - 60, 700, 200, 720, 'TENDRILS (8)', true);
+    // scale bar
+    s += L(92, 812, 212, 812, `stroke="${I}" stroke-width="1.2"`); for (let k = 0; k <= 5; k++) s += L(92 + k * 24, 806, 92 + k * 24, 818, `stroke="${I}" stroke-width=".8"`);
+    s += T(92, 834, '0', `${TECH} font-size="9.5" fill="${I}"`) + T(212, 834, '5 CM', `${TECH} font-size="9.5" text-anchor="end" fill="${I}"`);
+    // plate data
+    const row = (y, k, v) => T(300, y, k, `${TECH} font-size="12" letter-spacing="2.4" fill="${I}" opacity=".7"`) + (v ? T(410, y, v, `${TECH} font-size="12" letter-spacing="2.4" fill="${I}"`) : '');
+    s += L(300, 790, 708, 790, `stroke="${I}" stroke-width=".6" opacity=".6"`);
+    s += row(818, 'SPECIES', 'UNKNOWN') + row(848, 'ORIGIN', '') + glyphs(r, 411, 849, 8, 10, `stroke="${I}" stroke-width="1.1"`) + row(878, 'STATUS', '');
+    s += T(410, 878, 'DECEASED', `${TECH} font-size="12" letter-spacing="2.4" fill="${I}" opacity=".55"`) + L(406, 874, 512, 874, `stroke="${R}" stroke-width="2.4"`) + T(526, 878, 'ALIVE', `${TECH} font-size="12" letter-spacing="2.4" fill="${I}"`);
+    s += T(708, 918, '9°07′N 7°14′E', `${TECH} font-size="7" letter-spacing="1" text-anchor="end" fill="${I}" opacity=".55"`);
+    return s;
+  };
+
+  /* =======================================================================
      RENDERING
      ======================================================================= */
   function render(key, o = {}) {
@@ -707,7 +787,7 @@
     const r = rng(seedOf(key) + (o.seed || 0) * 7919);
     let body = fn({ p, pal, r, o });
     body = body.replace(/__P__/g, p);
-    const misreg = o.mis !== false && !!pal.bg;
+    const misreg = o.mis === true && !!pal.bg;
     let out = `<defs>${defs(p, pal)}<g id="${p}m">${body}</g></defs>`;
     if (pal.bg) out += `<rect x="-20" y="-20" width="840" height="1040" fill="${pal.bg}"/>`;
     if (misreg) out += `<use href="#${p}m" transform="translate(3.2 1.4)" filter="url(#${p}red)"/>`;
@@ -718,89 +798,89 @@
     return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}" preserveAspectRatio="${o.par || 'xMidYMid slice'}" class="vg-art ${o.cls || ''}" role="img" aria-label="${esc(o.label || key)}" ${o.attrs || ''}>${out}</svg>`;
   }
 
-  /* ---------- garments ---------- */
+  /* ---------- garments (Drop 001: washed black only) ---------- */
   const FABRIC = {
-    black: { fabric: '#141313', seam: '#2a2827', print: { bg: null, fill: '#141313', ink: BONE, red: '#a3151f', green: GREEN, glow: true }, name: 'Absolute Black' },
-    bone:  { fabric: '#E3DACA', seam: '#c9bfae', print: { bg: null, fill: '#E3DACA', ink: '#17110f', red: RED, green: '#2d6e4a', glow: false }, name: 'Aged Bone' },
-    blood: { fabric: '#3d0a0e', seam: '#5a1218', print: { bg: null, fill: '#3d0a0e', ink: BONE, red: '#e8e0d2', green: GREEN, glow: true }, name: 'Dried Blood' }
+    black: { fabric: '#1a1918', seam: '#2e2c2a', print: { bg: null, fill: '#1a1918', ink: BONE, red: RED, green: GREEN, glow: true }, name: 'Washed black' }
   };
   const SHAPES = {
-    tee: { front: 'M212 64Q300 118 388 64L470 84L584 176L530 258L470 222L470 682Q300 694 130 682L130 222L70 258L16 176L130 84Z', back: 'M212 64Q300 84 388 64L470 84L584 176L530 258L470 222L470 682Q300 694 130 682L130 222L70 258L16 176L130 84Z', print: [178, 150, 244, 305], neck: 'M212 64Q300 118 388 64M220 66Q300 128 380 66' },
-    longsleeve: { front: 'M214 64Q300 116 386 64L466 84Q520 104 540 170L586 600L536 610L486 260L470 250L470 682Q300 694 130 682L130 250L114 260L64 610L14 600L60 170Q80 104 134 84Z', back: 'M214 64Q300 82 386 64L466 84Q520 104 540 170L586 600L536 610L486 260L470 250L470 682Q300 694 130 682L130 250L114 260L64 610L14 600L60 170Q80 104 134 84Z', print: [180, 150, 240, 300], neck: 'M214 64Q300 116 386 64M222 66Q300 126 378 66' },
-    hoodie: { front: 'M196 74Q300 128 404 74L484 102Q544 132 556 222L584 586L522 596L490 300L486 662Q300 678 114 662L110 300L78 596L16 586L44 222Q56 132 116 102Z', back: 'M196 74Q300 96 404 74L484 102Q544 132 556 222L584 586L522 596L490 300L486 662Q300 678 114 662L110 300L78 596L16 586L44 222Q56 132 116 102Z', print: [186, 150, 228, 285], hood: 'M196 74Q186 8 300 2Q414 8 404 74Q300 132 196 74Z', pocket: 'M186 470H414L444 604H156Z' },
-    jacket: { front: 'M206 70Q300 104 394 70L474 92Q530 116 546 190L584 610L530 620L486 280L478 270L478 690L122 690L122 270L114 280L70 620L16 610L54 190Q70 116 126 92Z', back: 'M206 70Q300 90 394 70L474 92Q530 116 546 190L584 610L530 620L486 280L478 270L478 690L122 690L122 270L114 280L70 620L16 610L54 190Q70 116 126 92Z', print: [320, 170, 130, 162], collar: 'M206 70L240 34H360L394 70L340 120L300 100L260 120Z' }
+    tee: { front: 'M212 64Q300 118 388 64L470 84L584 176L530 258L470 222L470 682Q300 694 130 682L130 222L70 258L16 176L130 84Z', back: 'M212 64Q300 84 388 64L470 84L584 176L530 258L470 222L470 682Q300 694 130 682L130 222L70 258L16 176L130 84Z', art: [136, 104, 328, 410], neck: 'M212 64Q300 118 388 64M220 66Q300 128 380 66', nape: 92, hem: [130, 470, 640] },
+    longsleeve: { front: 'M214 64Q300 116 386 64L466 84Q520 104 540 170L586 600L536 610L486 260L470 250L470 682Q300 694 130 682L130 250L114 260L64 610L14 600L60 170Q80 104 134 84Z', back: 'M214 64Q300 82 386 64L466 84Q520 104 540 170L586 600L536 610L486 260L470 250L470 682Q300 694 130 682L130 250L114 260L64 610L14 600L60 170Q80 104 134 84Z', art: [165, 106, 270, 338], neck: 'M214 64Q300 116 386 64M222 66Q300 126 378 66', cuffs: true, nape: 90, hem: [130, 470, 640], sleeve: [[88, 200], [52, 560]] },
+    hoodie: { front: 'M196 74Q300 128 404 74L484 102Q544 132 556 222L584 586L522 596L490 300L486 662Q300 678 114 662L110 300L78 596L16 586L44 222Q56 132 116 102Z', back: 'M196 74Q300 96 404 74L484 102Q544 132 556 222L584 586L522 596L490 300L486 662Q300 678 114 662L110 300L78 596L16 586L44 222Q56 132 116 102Z', art: [140, 196, 320, 400], hood: 'M196 74Q186 8 300 2Q414 8 404 74Q300 132 196 74Z', pocket: 'M186 470H414L444 604H156Z', nape: 226, hem: [114, 486, 620] }
   };
 
-  function garment(prod, side = 'front', color = 'black') {
-    const fab = FABRIC[color] || FABRIC.black; const sh = SHAPES[prod.garment] || SHAPES.tee;
+  function eyeEmbroidery(x, y, s) {
+    let g = '';
+    for (let k = 0; k < 28; k++) { const a = k / 28 * Math.PI * 2; g += L(x + Math.cos(a) * s * .34, y + Math.sin(a) * s * .5, x + Math.cos(a) * s * .5, y + Math.sin(a) * s * .62, `stroke="${BONE}" stroke-width=".9" opacity=".8"`); }
+    return g + `<svg x="${n(x - s * .55)}" y="${n(y - s * .55)}" width="${n(s * 1.1)}" height="${n(s * 1.1)}" viewBox="0 0 100 100">${markInner('emb')}</svg>`;
+  }
+
+  function garment(prod, side = 'back', color = 'black') {
+    const fab = FABRIC.black; const sh = SHAPES[prod.garment] || SHAPES.tee;
     const p = 'gm' + (++UID) + '_'; const path = sh[side];
     let s = `<defs><clipPath id="${p}c"><path d="${path}"/></clipPath>
-<pattern id="${p}w" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 0V3" stroke="${color === 'bone' ? '#000' : '#fff'}" stroke-width=".35" opacity=".5"/></pattern>
-<linearGradient id="${p}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".35"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></linearGradient>
-<radialGradient id="${p}hl" cx=".45" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity="${color === 'bone' ? .18 : .06}"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<pattern id="${p}w" width="3" height="3" patternUnits="userSpaceOnUse"><path d="M0 0H3M0 0V3" stroke="#fff" stroke-width=".35" opacity=".5"/></pattern>
+<linearGradient id="${p}sh" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".38"/><stop offset=".22" stop-color="#000" stop-opacity="0"/><stop offset=".78" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".42"/></linearGradient>
+<radialGradient id="${p}hl" cx=".45" cy=".3" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".06"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
 <filter id="${p}ds" x="-20%" y="-20%" width="140%" height="140%"><feGaussianBlur stdDeviation="14"/></filter></defs>`;
     s += `<ellipse cx="300" cy="700" rx="230" ry="16" fill="#000" opacity=".7" filter="url(#${p}ds)"/>`;
     if (sh.hood && side === 'front') s += `<path d="${sh.hood}" fill="${fab.seam}"/><path d="M212 76Q300 120 388 76Q380 30 300 26Q220 30 212 76Z" fill="#000" opacity=".55"/>`;
-    if (sh.hood && side === 'back') s += `<path d="M190 80Q170 0 300 -4Q430 0 410 80Q420 190 300 214Q180 190 190 80Z" fill="${fab.fabric}" stroke="${fab.seam}" stroke-width="2"/>`;
     s += `<path d="${path}" fill="${fab.fabric}"/>`;
     let g = '';
-    const [px, py, pw, ph] = sh.print;
-    if (side === 'front') {
-      g += `<svg x="${px}" y="${py}" width="${pw}" height="${ph}" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet">${render(prod.art, { pal: fab.print, inner: true, seed: prod.seed || 0, mis: false, variant: prod.variant, jar: prod.jarLabel })}</svg>`;
-      if (prod.garment === 'jacket') g += `<text x="140" y="200" font-family="Archivo,sans-serif" font-weight="800" font-size="13" letter-spacing="3" fill="${fab.print.ink}" style="font-stretch:75%">VELOUR GHOST</text><text x="140" y="216" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="1.5" fill="${fab.print.red}">${esc(prod.code)}</text>`;
+    if (side === 'back') {
+      const [ax, ay, aw, ah] = sh.art;
+      g += `<svg x="${ax}" y="${ay}" width="${aw}" height="${ah}" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet">${render(prod.art, { pal: fab.print, inner: true, mis: false, vig: false })}</svg>`;
+      if (prod.redSeam) g += L(300, sh.hood ? 214 : 70, 300, 676, `stroke="${RED}" stroke-width="2.6"`) + L(300, sh.hood ? 214 : 70, 300, 676, `stroke="#000" stroke-width=".6" stroke-dasharray="3 3" opacity=".5"`);
     } else {
-      g += backPrint(prod, fab);
+      if (prod.front && prod.front.type === 'eye') g += eyeEmbroidery(396, 212, 40);
+      if (prod.front && prod.front.type === 'code') g += `<text x="388" y="214" text-anchor="middle" ${SERIF} font-weight="700" font-size="19" letter-spacing="2" fill="${BONE}" transform="translate(0 -70) scale(1 1.33)">${esc(prod.front.text)}</text>`;
+      if (prod.sleeve && sh.sleeve) {
+        const [[x1, y1], [x2, y2]] = sh.sleeve, ang = Math.atan2(y2 - y1, x2 - x1) * 180 / Math.PI;
+        const txt = `<text x="0" y="0" ${SERIF} font-weight="700" font-size="15" letter-spacing="1.5" fill="${BONE}" textLength="${n(Math.hypot(x2 - x1, y2 - y1))}" lengthAdjust="spacingAndGlyphs" transform="scale(1 1.3)">${esc(prod.sleeve)}</text>`;
+        g += `<g transform="translate(${x1} ${y1}) rotate(${n(ang)})"><clipPath id="${p}s1"><rect x="0" y="-30" width="400" height="22"/></clipPath><clipPath id="${p}s2"><rect x="0" y="-8" width="400" height="20"/></clipPath><g clip-path="url(#${p}s1)">${txt}</g><g clip-path="url(#${p}s2)" transform="translate(3 0)">${txt}</g></g>`;
+      }
     }
-    g += `<path d="${path}" fill="url(#${p}w)" opacity=".18"/><rect width="600" height="720" fill="url(#${p}sh)"/><rect width="600" height="720" fill="url(#${p}hl)"/>`;
-    g += `<path d="M150 300Q170 420 160 640M450 290Q430 430 444 650M300 240Q290 400 306 660" fill="none" stroke="#000" stroke-width="18" opacity="${color === 'bone' ? .025 : .07}"/>`;
+    g += `<path d="${path}" fill="url(#${p}w)" opacity=".16"/><rect y="-10" width="600" height="730" fill="url(#${p}sh)"/><rect y="-10" width="600" height="730" fill="url(#${p}hl)"/>`;
+    g += `<path d="M150 300Q170 420 160 640M450 290Q430 430 444 650M300 240Q290 400 306 660" fill="none" stroke="#000" stroke-width="18" opacity=".08"/>`;
     s += `<g clip-path="url(#${p}c)">${g}</g>`;
+    if (sh.hood && side === 'back') s += `<path d="M190 80Q170 0 300 -4Q430 0 410 80Q420 190 300 214Q180 190 190 80Z" fill="${fab.fabric}" stroke="${fab.seam}" stroke-width="2"/><path d="M300 -2V212" stroke="${fab.seam}" stroke-width="1.4"/>`;
     s += `<path d="${path}" fill="none" stroke="${fab.seam}" stroke-width="1.6"/>`;
-    s += `<path d="M134 668Q300 680 466 668" fill="none" stroke="${fab.seam}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    s += `<path d="M${sh.hem[0] + 4} 668Q300 680 ${sh.hem[1] - 4} 668" fill="none" stroke="${fab.seam}" stroke-width="1" stroke-dasharray="3 3"/>`;
+    if (sh.cuffs) s += `<path d="M14 600L64 610M536 610L586 600M18 580L66 590M534 590L582 580" stroke="${fab.seam}" stroke-width="1.4"/>`;
     if (sh.neck && side === 'front') s += `<path d="${sh.neck}" fill="none" stroke="${fab.seam}" stroke-width="3"/>`;
-    if (sh.pocket && side === 'front') s += `<path d="${sh.pocket}" fill="none" stroke="${fab.seam}" stroke-width="2"/><path d="M262 104L258 250M338 104L342 250" stroke="${fab.seam}" stroke-width="3" fill="none"/><circle cx="258" cy="252" r="3" fill="${fab.seam}"/><circle cx="342" cy="252" r="3" fill="${fab.seam}"/>`;
-    if (sh.collar && side === 'front') s += `<path d="${sh.collar}" fill="${fab.fabric}" stroke="${fab.seam}" stroke-width="2"/><path d="M300 100V690" stroke="${fab.seam}" stroke-width="3"/><path d="M300 100V690" stroke="${fab.print.ink}" stroke-width=".6" stroke-dasharray="2 2" opacity=".5"/><path d="M150 360H250V440H150ZM350 360H450V440H350Z" fill="none" stroke="${fab.seam}" stroke-width="1.6"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 600 730" class="vg-garment" role="img" aria-label="${esc(prod.name)} — ${side} view, ${fab.name}">${s}</svg>`;
+    if (sh.pocket && side === 'front') s += `<path d="${sh.pocket}" fill="none" stroke="${fab.seam}" stroke-width="2"/><path d="M262 104L258 250M338 104L342 250" stroke="${fab.seam}" stroke-width="3" fill="none"/>`;
+    // black-sun nape mark (back) and the blood-red loop tab at the wearer's left hem
+    if (side === 'back') s += C(300, sh.nape, 6.5, `fill="#000" stroke="${BONE}" stroke-width="1.1"`) + C(304, sh.nape - 4, 1.4, `fill="${BONE}"`);
+    const tabX = side === 'front' ? sh.hem[1] : sh.hem[0], dir = side === 'front' ? 1 : -1;
+    s += P(`M${tabX} ${sh.hem[2]}h${dir * 12}a7 7 0 0 ${dir > 0 ? 1 : 0} 0 14h${-dir * 12}`, `fill="${RED}" stroke="#000" stroke-width=".6"`);
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -10 600 730" class="vg-garment" role="img" aria-label="${esc(prod.name)}, ${side} view, mockup">${s}</svg>`;
   }
 
-  function backPrint(prod, fab) {
-    const I = fab.print.ink, R = fab.print.red; const sh = SHAPES[prod.garment] || SHAPES.tee;
-    const big = prod.garment === 'jacket';
-    let s = '';
-    if (big) {
-      s += `<svg x="130" y="140" width="340" height="425" viewBox="0 0 800 1000" preserveAspectRatio="xMidYMid meet">${render(prod.art, { pal: fab.print, inner: true, seed: prod.seed || 0, mis: false, variant: prod.variant })}</svg>`;
-      s += `<text x="300" y="610" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="34" letter-spacing="2" fill="${I}" style="font-stretch:62%" textLength="300" lengthAdjust="spacingAndGlyphs">${esc(prod.name.toUpperCase())}</text>`;
-      s += `<text x="300" y="632" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="9" letter-spacing="3" fill="${R}">${esc(prod.code)} — BEAUTY IN THE SHADOWS, BUT CLASSY.</text>`;
-      return s;
-    }
-    s += `<text x="300" y="150" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="900" font-size="40" fill="${I}" style="font-stretch:62%" textLength="210" lengthAdjust="spacingAndGlyphs">VELOUR GHOST</text>`;
-    s += `<text x="300" y="168" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="3" fill="${I}" opacity=".8">AN EXPERIMENTAL FASHION HOUSE</text>`;
-    s += `<line x1="200" y1="180" x2="400" y2="180" stroke="${I}" stroke-width=".8"/>`;
-    s += `<svg x="236" y="196" width="128" height="160" viewBox="200 200 400 500" preserveAspectRatio="xMidYMid slice">${render(prod.art, { pal: fab.print, inner: true, seed: prod.seed || 0, mis: false, variant: prod.variant })}</svg>`;
-    s += `<rect x="236" y="196" width="128" height="160" fill="none" stroke="${I}" stroke-width=".8"/>`;
-    s += `<text x="300" y="388" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="16" letter-spacing="2" fill="${I}" style="font-stretch:70%">${esc(prod.name.toUpperCase())}</text>`;
-    s += `<text x="300" y="406" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="8" letter-spacing="2" fill="${R}">${esc(prod.code)}</text>`;
-    s += `<text x="300" y="470" text-anchor="middle" font-family="'Bodoni Moda',serif" font-style="italic" font-size="13" fill="${I}" opacity=".85">Beauty in the shadows, but classy.</text>`;
-    return s;
-  }
-
-  function detail(prod, color = 'black') {
-    const fab = FABRIC[color] || FABRIC.black; const p = 'dt' + (++UID) + '_';
+  // Close-up of the printed artwork on fabric, with the woven label and red tab.
+  function detail(prod) {
+    const fab = FABRIC.black; const p = 'dt' + (++UID) + '_';
     const vb = (prod.detail || [240, 220, 320, 320]).join(' ');
-    let s = `<defs><pattern id="${p}w" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H4M1 0V4" stroke="${color === 'bone' ? '#000' : '#fff'}" stroke-width=".6" opacity=".5"/></pattern>
+    let s = `<defs><pattern id="${p}w" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H4M1 0V4" stroke="#fff" stroke-width=".6" opacity=".5"/></pattern>
 <filter id="${p}crack" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".055" numOctaves="3" seed="4" result="n"/><feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -7 4.1" result="m"/><feComposite in="SourceGraphic" in2="m" operator="in"/></filter></defs>`;
     s += `<rect width="800" height="800" fill="${fab.fabric}"/>`;
-    s += `<g filter="url(#${p}crack)"><svg width="800" height="800" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${render(prod.art, { pal: fab.print, inner: true, seed: prod.seed || 0, mis: false, variant: prod.variant, jar: prod.jarLabel })}</svg></g>`;
+    s += `<g filter="url(#${p}crack)"><svg width="800" height="800" viewBox="${vb}" preserveAspectRatio="xMidYMid slice">${render(prod.art, { pal: fab.print, inner: true, mis: false, vig: false })}</svg></g>`;
     s += `<rect width="800" height="800" fill="url(#${p}w)" opacity=".22"/>`;
-    s += `<path d="M0 712H800" stroke="${fab.seam}" stroke-width="22"/><path d="M0 704H800M0 720H800" stroke="${fab.print.ink}" stroke-width="1.4" stroke-dasharray="7 5" opacity=".55"/>`;
-    s += `<g transform="translate(560 650) rotate(-2)"><rect width="200" height="44" fill="#0a0a0a" stroke="#2a2a2a"/><text x="100" y="20" text-anchor="middle" font-family="Archivo,sans-serif" font-weight="800" font-size="12" letter-spacing="3" fill="${BONE}" style="font-stretch:70%">VELOUR GHOST</text><text x="100" y="35" text-anchor="middle" font-family="'JetBrains Mono',monospace" font-size="7.5" letter-spacing="1.5" fill="${GREEN}">${esc(prod.code)} · ED. OF ${prod.edition}</text></g>`;
+    s += `<path d="M0 712H800" stroke="${fab.seam}" stroke-width="22"/><path d="M0 704H800M0 720H800" stroke="${BONE}" stroke-width="1.4" stroke-dasharray="7 5" opacity=".45"/>`;
+    s += `<path d="M78 700v44a10 10 0 0 0 20 0v-44" fill="${RED}" stroke="#000" stroke-width="1"/>`;
+    s += `<g transform="translate(560 650) rotate(-2)"><rect width="200" height="48" fill="#0b0b0b" stroke="#2a2a2a"/><text x="100" y="24" text-anchor="middle" ${SERIF} font-size="17" fill="${BONE}">velour ghost</text><text x="100" y="39" text-anchor="middle" ${TECH} font-size="8" letter-spacing="2" fill="${BONE}" opacity=".7">${esc(prod.code)}</text></g>`;
     s += `<radialGradient id="${p}v" cx=".5" cy=".5" r=".7"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient><rect width="800" height="800" fill="url(#${p}v)"/>`;
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" class="vg-detail" role="img" aria-label="${esc(prod.name)} — close-up of print and fabric">${s}</svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 800" preserveAspectRatio="xMidYMid slice" class="vg-detail" role="img" aria-label="${esc(prod.name)}, close-up of print and fabric, mockup">${s}</svg>`;
   }
 
-  /* ---------- brand mark ---------- */
+  /* ---------- the Eye: green almond, ivory outline ---------- */
+  function markInner(id) {
+    const g = 'mk' + id + (++UID);
+    return `<defs><filter id="${g}" x="-60%" y="-60%" width="220%" height="220%"><feGaussianBlur stdDeviation="3.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>
+<path d="M50 6C78 6 92 26 92 50C92 74 78 94 50 94C22 94 8 74 8 50C8 26 22 6 50 6ZM50 15C32 15 24 31 24 50C24 69 32 85 50 85C68 85 76 69 76 50C76 31 68 15 50 15Z" fill="${BONE}" fill-rule="evenodd"/>
+<g filter="url(#${g})"><path d="M50 20Q71 50 50 80Q29 50 50 20Z" fill="${GREEN}"/></g>
+<ellipse class="vg-mark__slit" cx="50" cy="50" rx="2.6" ry="17" fill="#06140b"/>`;
+  }
   function mark(o = {}) {
-    const p = 'mk' + (++UID) + '_';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="vg-mark ${o.cls || ''}" aria-hidden="true"><defs><filter id="${p}g" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="${o.blur || 3}" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs><g filter="url(#${p}g)"><path d="M50 14C75 14 84 32 84 50C84 68 75 86 50 86C25 86 16 68 16 50C16 32 25 14 50 14ZM50 28C35 28 30 39 30 50C30 61 35 72 50 72C65 72 70 61 70 50C70 39 65 28 50 28Z" fill="${GREEN}" fill-rule="evenodd"/></g><ellipse class="vg-mark__slit" cx="50" cy="50" rx="3.2" ry="15" fill="${GREEN}"/></svg>`;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" class="vg-mark ${o.cls || ''}" aria-hidden="true">${markInner('m')}</svg>`;
   }
 
   window.VGArt = { render, garment, detail, mark, FABRIC, keys: Object.keys(ART) };
